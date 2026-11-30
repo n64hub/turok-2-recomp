@@ -50,7 +50,8 @@ a browser through WebGPU, at [n64hub.com/turok-2](https://n64hub.com/turok-2/) (
 
   The mouse turns and looks as the right stick does, on from the first start (General, Mouse Sensitivity, 50%; 0
   turns it off and leaves the cursor free). How fast the right stick turns is General's Stick Sensitivity (100% is
-  the game's own), and how far it goes before it turns is Joystick Deadzone.
+  the game's own), and how far it goes before it turns is Joystick Deadzone. The stick's look up and down stays where
+  the stick leaves it; General, Look Spring, Original makes it spring back level as on the console.
 
   How fast you walk is General's Movement Speed: 100% is the game's own, up to 200%.
 
