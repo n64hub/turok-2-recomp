@@ -91,6 +91,9 @@ void t2::init_config() {
     recomp::config::Config& general = recompui::config::create_general_tab(general_options);
     // Stick Sensitivity (lib/turok-engine's docs/mouse_look.md): us.toml's hooks in the look code scale the stick by it.
     turok::add_stick_sensitivity_option(general);
+    // Look Spring (lib/turok-engine's docs/mouse_look.md): Original gives back the stick's own look up and down, which
+    // springs back level, in place of the engine's held one.
+    turok::add_look_spring_option(general);
     t2::add_skip_intro_option(general);
     t2::add_movement_speed_option(general);
     recompui::config::create_controls_tab();

@@ -1,0 +1,1 @@
+- **Look Spring:** a new General option. At Original the control stick looks up and down as on the console, easing towards the stick and springing back level when it is let go. Off, the default, keeps the view where the stick leaves it.
