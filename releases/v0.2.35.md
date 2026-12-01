@@ -1,0 +1,1 @@
+- **Mouse on the weapon wheel:** with mouse look on, the mouse points at the weapon wheel's slots as the stick does: move it towards a weapon while the wheel is up to pick it. The view stays still while the wheel is up, and the mouse turns it again once the wheel closes.
