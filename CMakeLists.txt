@@ -90,6 +90,10 @@ set(RT64_SKIP_COLLAPSED_MATCHES ON)
 # The line microcodes' lines (G_LINE3D), which RT64 leaves out, drawn as quads along them on the screen: Turok 1's map
 # (L3DEX 1.00, through lib/turok-engine's rt64-4 patch), and L3DEX2's in Turok 2 and 3.
 set(RT64_DRAW_LINES ON)
+# A cut-out's colour filtered by its texels' alpha, so the transparent texels' black stays out of its edges: RT64 drew
+# a foliage leaf's filtered edge at full colour, a dark rim, where the console's VI blends such an edge pixel with
+# what is behind it by its coverage, the texel's alpha (CVG_X_ALPHA).
+set(RT64_FILTER_BY_ALPHA ON)
 # Turok 2 draws with no matrix group, so RT64 lerps a view's rotation a component at a time in the frames between the
 # game's, which shifts the picture there as the camera turns while it looks up or down and lets go of it at each game
 # frame: a judder at the game's rate. RT64_SLERP_CAMERA_ROTATION turns the view between the two at a constant rate.
