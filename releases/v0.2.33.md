@@ -1,0 +1,2 @@
+- **Foliage edges:** leaves, bushes and vines no longer have a dark rim round their cut-out edges; their edges blend into what is behind them, as on the console.
+- **Texture LOD:** a new Graphics option. At Original each texture's distant, softer mip-map levels come in where the console has them, so far ground blurs into the fog as the game was made to. Sharp, the default, keeps far textures sharp at high resolutions, as before.
