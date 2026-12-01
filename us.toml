@@ -207,10 +207,16 @@ value = 0x3C020008
 # from func_0024B88C, called by it alone, which makes the stick past 60 one of the wheel's eight slots by its signs: on
 # the flipped stick above, up picked the slot at the bottom. The stick's up and down are swapped back for it, after it
 # has read them (a1 signed, a2 unsigned) and before it uses them.
+# The mouse points at the slots too (lib/turok-engine's docs/mouse_look.md, 'The weapon wheel'): the look doesn't run
+# while the wheel is open (func_0024BAD4 sets the player's +0x1284 as it opens, and func_0024EF70 returns while it's
+# set), and turok_wheel_pointer moves a pointer from the wheel's centre by the mouse's movement. Once it's far enough out
+# its direction is the stick, x in a0 (a3 unsigned) and y in a1 (a2), 85 long, at which the slots each take an eighth
+# of the circle (a diagonal where |x| and |y| are within 46 of each other), and v0, the stick within the wheel's dead
+# zone (x*x + y*y < 3600), is cleared. The stick past the dead zone chooses instead.
 [[patches.hook]]
 func = "func_0024B88C"
 before_vram = 0x0024B8BC
-text = "    { ctx->r5 = (gpr)(int32_t)-(int32_t)ctx->r5; ctx->r6 = (gpr)(uint8_t)-(int8_t)ctx->r6; }"
+text = "    { uint32_t turok_wheel_pointer(uint32_t, float*, float*); float x, y; ctx->r5 = (gpr)(int32_t)-(int32_t)ctx->r5; ctx->r6 = (gpr)(uint8_t)-(int8_t)ctx->r6; if (turok_wheel_pointer(ctx->r2 == 0, &x, &y)) { int32_t sx = (int32_t)(x * 85.0f + (x < 0.0f ? -0.5f : 0.5f)), sy = (int32_t)(y * 85.0f + (y < 0.0f ? -0.5f : 0.5f)); ctx->r4 = (gpr)sx; ctx->r7 = (gpr)(uint8_t)sx; ctx->r5 = (gpr)sy; ctx->r6 = (gpr)(uint8_t)sy; ctx->r2 = 0; } }"
 
 # Mouse look (lib/turok-engine/src/mouse_look.cpp): the mouse turns the view itself instead of being added to the stick.
 # The player's look on foot (func_0024EF70, its struct in s1, its object in s2, the limits of its pitch at +0x10 and
