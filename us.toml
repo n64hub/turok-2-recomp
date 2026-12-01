@@ -179,6 +179,15 @@ func = "func_0027D160"
 before_vram = 0x0027DCF4
 text = "    { void turok_widen_frustum(uint8_t*, uint32_t, uint32_t); turok_widen_frustum(rdram, (uint32_t)ctx->r29 + 0x3F8, 5); }"
 
+# The same pyramid once its planes (s4+0x2D8, func_0026F080) and box (s4+0x338, func_0026B9E0) are taken from it: the
+# sky (func_00282340) is drawn from its points in the world (s4+0x24C), so they are narrowed back to the picture's
+# width in the camera's space and moved into the world again as before, from s4+0x14C's matrix (lib/turok-engine's
+# docs/widescreen.md, 'The culling').
+[[patches.hook]]
+func = "func_0027D160"
+before_vram = 0x0027DD3C
+text = "    { uint32_t turok_narrow_frustum(uint8_t*, uint32_t, uint32_t); if (turok_narrow_frustum(rdram, (uint32_t)ctx->r29 + 0x3F8, 5)) { ctx->r4 = ctx->r20 + 0x14C; ctx->r5 = ctx->r29 + 0x3F8; ctx->r6 = ctx->r20 + 0x24C; ctx->r7 = 5; func_0020F908(rdram, ctx); } }"
+
 # The menus go the way the keys and sticks are pushed. The game looks down with its stick pushed up, as a plane's stick,
 # so src/game/config.cpp binds the up arrow and the right stick pushed up to the stick pushed down, and src/main/main.cpp
 # adds the mouse the same way: up looks up. The menus read the same stick, through the four direction bits each pad's
