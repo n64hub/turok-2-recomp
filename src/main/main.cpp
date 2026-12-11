@@ -119,9 +119,13 @@ ultramodern::input::connected_device_info_t get_connected_device_info(int contro
 }
 
 SDL_Window* window;
-// --window <w>x<h>: the size the window opens at.
+// --window <w>x<h>: the size the window opens at. Without it the window opens at the size RecompFrontend's
+// opening_window_size picks: the desktop's shape under Aspect Ratio Expand, 4:3 under Original, inside the display's
+// usable area. A fixed 1600x1200 ran past a 1080p screen's top and bottom, its title bar out of reach, onto a monitor
+// beside it, and read as a fullscreen with no window to drag.
 static int window_width = 1600;
 static int window_height = 1200;
+static bool window_size_given = false;
 
 ultramodern::renderer::WindowHandle create_window(ultramodern::gfx_callbacks_t::gfx_data_t) {
     uint32_t flags = SDL_WINDOW_RESIZABLE;
@@ -132,6 +136,9 @@ ultramodern::renderer::WindowHandle create_window(ultramodern::gfx_callbacks_t::
     flags |= SDL_WINDOW_VULKAN;
 #endif
 
+    if (!window_size_given) {
+        recompui::opening_window_size(window_width, window_height);
+    }
     window = SDL_CreateWindow(std::string{ t2::program_name }.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
         window_width, window_height, flags);
     if (window == nullptr) {
@@ -486,7 +493,7 @@ int main(int argc, char** argv) {
             load_input_script(argv[++i]);
         }
         else if (strcmp(argv[i], "--window") == 0 && i + 1 < argc) {
-            sscanf(argv[++i], "%dx%d", &window_width, &window_height);
+            window_size_given = sscanf(argv[++i], "%dx%d", &window_width, &window_height) == 2;
         }
         else if (strcmp(argv[i], "--stacks") == 0 && i + 1 < argc) {
             print_stacks_after(atof(argv[++i]));
