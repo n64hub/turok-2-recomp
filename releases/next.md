@@ -1,0 +1,1 @@
+- **Split screen and the mouse:** in a 2-4 player match the mouse turned every player's view and weapon wheel, and all of them shared player 1's held look angle. It now turns player 1 alone, the player on the keyboard and mouse; the others look with their own controllers' sticks as before.
