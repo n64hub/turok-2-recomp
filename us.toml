@@ -212,11 +212,12 @@ value = 0x3C020008
 # set), and turok_wheel_pointer moves a pointer from the wheel's centre by the mouse's movement. Once it's far enough out
 # its direction is the stick, x in a0 (a3 unsigned) and y in a1 (a2), 85 long, at which the slots each take an eighth
 # of the circle (a diagonal where |x| and |y| are within 46 of each other), and v0, the stick within the wheel's dead
-# zone (x*x + y*y < 3600), is cleared. The stick past the dead zone chooses instead.
+# zone (x*x + y*y < 3600), is cleared. The stick past the dead zone chooses instead. Only port 1's player's wheel
+# follows the mouse, as the look below: the player's controller struct is in v1 here.
 [[patches.hook]]
 func = "func_0024B88C"
 before_vram = 0x0024B8BC
-text = "    { uint32_t turok_wheel_pointer(uint32_t, float*, float*); float x, y; ctx->r5 = (gpr)(int32_t)-(int32_t)ctx->r5; ctx->r6 = (gpr)(uint8_t)-(int8_t)ctx->r6; if (turok_wheel_pointer(ctx->r2 == 0, &x, &y)) { int32_t sx = (int32_t)(x * 85.0f + (x < 0.0f ? -0.5f : 0.5f)), sy = (int32_t)(y * 85.0f + (y < 0.0f ? -0.5f : 0.5f)); ctx->r4 = (gpr)sx; ctx->r7 = (gpr)(uint8_t)sx; ctx->r5 = (gpr)sy; ctx->r6 = (gpr)(uint8_t)sy; ctx->r2 = 0; } }"
+text = "    { uint32_t turok_wheel_pointer(uint32_t, float*, float*); float x, y; ctx->r5 = (gpr)(int32_t)-(int32_t)ctx->r5; ctx->r6 = (gpr)(uint8_t)-(int8_t)ctx->r6; if ((uint32_t)ctx->r3 == 0x800F5EC0u && turok_wheel_pointer(ctx->r2 == 0, &x, &y)) { int32_t sx = (int32_t)(x * 85.0f + (x < 0.0f ? -0.5f : 0.5f)), sy = (int32_t)(y * 85.0f + (y < 0.0f ? -0.5f : 0.5f)); ctx->r4 = (gpr)sx; ctx->r7 = (gpr)(uint8_t)sx; ctx->r5 = (gpr)sy; ctx->r6 = (gpr)(uint8_t)sy; ctx->r2 = 0; } }"
 
 # Mouse look (lib/turok-engine/src/mouse_look.cpp): the mouse turns the view itself instead of being added to the stick.
 # The player's look on foot (func_0024EF70, its struct in s1, its object in s2, the limits of its pitch at +0x10 and
@@ -224,10 +225,14 @@ text = "    { uint32_t turok_wheel_pointer(uint32_t, float*, float*); float x, y
 # move the pitch (+0xAC8, radians, growing upwards) towards a target it makes of the stick, in a1, so that the look
 # eases to the stick's angle and springs back level when the stick is let go: the engine adds the mouse's movement to
 # both, and turok_spring_look makes the stick tilt the view up and down at a rate instead, holding where it's left.
+# In split screen every player's look runs once a frame, and the engine's mouse look hands all of the frame's movement
+# and its one held pitch to whichever calls it, so it is called for the player the keyboard and mouse play alone: the
+# one whose controller pointer (the player's +0xA50, which the game points at 0x800F5EC0 + 0x224 times the player's
+# port, +0x514) is port 1's, the port src/main/main.cpp hands the mouse on. The others look as the game made them.
 [[patches.hook]]
 func = "func_0024EF70"
 before_vram = 0x0024F14C
-text = "    { void turok_spring_look(uint8_t*, uint32_t, float, uint32_t, float, gpr*, float, float); union { int32_t i; float f; } lo = { MEM_W(0x10, ctx->r16) }, hi = { MEM_W(0x14, ctx->r16) }; turok_spring_look(rdram, (uint32_t)ctx->r18 + 0x50, 1.0f, (uint32_t)ctx->r17 + 0xAC8, 1.0f, &ctx->r5, lo.f, hi.f); }"
+text = "    { void turok_spring_look(uint8_t*, uint32_t, float, uint32_t, float, gpr*, float, float); union { int32_t i; float f; } lo = { MEM_W(0x10, ctx->r16) }, hi = { MEM_W(0x14, ctx->r16) }; if ((uint32_t)MEM_W(0xA50, ctx->r17) == 0x800F5EC0u) turok_spring_look(rdram, (uint32_t)ctx->r18 + 0x50, 1.0f, (uint32_t)ctx->r17 + 0xAC8, 1.0f, &ctx->r5, lo.f, hi.f); }"
 
 # Stick Sensitivity (lib/turok-engine's docs/mouse_look.md): the look reads the stick's deflection as floats at +0xA54
 # (x, to turn) and +0xA58 (y, to look up and down) of its struct, s1, into f0, and multiplies it into the yaw's target
