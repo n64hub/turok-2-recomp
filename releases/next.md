@@ -1,0 +1,1 @@
+- **The Hi-Rez Ltb resolution keeps its shapes:** with the game's own Resolution on Hi-Rez Ltb and Aspect Ratio on Expand, the text, the health and ammo counts and the menus' models came out about one and a half times too wide. They now have the same shape and size as at Hi-Rez, in a window of any shape, and the view of the world stays as wide as it was.
