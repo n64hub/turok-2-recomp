@@ -102,6 +102,11 @@ set(RT64_DRAW_LINES ON)
 # a foliage leaf's filtered edge at full colour, a dark rim, where the console's VI blends such an edge pixel with
 # what is behind it by its coverage, the texel's alpha (CVG_X_ALPHA).
 set(RT64_FILTER_BY_ALPHA ON)
+# How far a decal may lie from the surface it is drawn on, as the console has it. A character's shadow is its silhouette
+# laid flat a little above the floor, and RT64 allowed it a quarter to a half of the console's distance: looking down at it,
+# part of the shadow was cut off along a level line, or all of it was gone. The console's distance goes in powers of two of
+# the floor's slope, so from some angles near straight down a part is still beyond it.
+set(RT64_RDP_DECAL_TOLERANCE ON)
 # Turok 2 draws with no matrix group, so RT64 lerps a view's rotation a component at a time in the frames between the
 # game's, which shifts the picture there as the camera turns while it looks up or down and lets go of it at each game
 # frame: a judder at the game's rate. RT64_SLERP_CAMERA_ROTATION turns the view between the two at a constant rate.
