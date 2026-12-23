@@ -1,0 +1,1 @@
+- **Scenery fades into the fog instead of popping in:** the last stretch of the draw distance, where the fog is thickest, wasn't drawn, so scenery and water came in over the fog already partly visible. It is now drawn as far as on the N64 and fades in from full fog.
