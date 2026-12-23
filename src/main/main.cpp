@@ -62,7 +62,7 @@
 
 #include "icon_bytes.h"
 
-const std::string version_string = "0.2.38";
+const std::string version_string = "0.2.39";
 
 template<typename... Ts>
 void exit_error(const char* str, Ts ...args) {
