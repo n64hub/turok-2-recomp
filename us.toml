@@ -362,7 +362,8 @@ text = "    { void t2_field_of_view_perspective(uint32_t, float); t2_field_of_vi
 # world does.
 # The weapon's matrices are in the world's space, so they move with the view, and RT64 puts one that starts or turns back
 # as fast as a quick turn moves it straight at its new place instead of between the two: above 30 a second the frames
-# drawn between two of the game's had the weapon where the next one has it, a jolt sideways at each start and reversal.
+# drawn between two of the game's had the weapon where the next one has it, a jolt sideways at each start and reversal,
+# or only some of its parts there (the Torpedo Launcher's body, ahead of its jets and the hands).
 # So all of it is drawn in the engine's matrix group too, which always interpolates them (lib/turok-engine's
 # src/widescreen.cpp, turok_weapon_begin). The function's early exits land on the closing hook, which does nothing when
 # the group isn't open.
