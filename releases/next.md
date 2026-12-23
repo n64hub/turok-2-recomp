@@ -1,0 +1,1 @@
+- **The upper player's set-up text in split screen is the right size:** with two players and Aspect Ratio on Expand, the text over the upper view before a deathmatch (Load, Edit Name, Handicap, Control, Play and the Rumble Pak notice) came out about one and a half times as wide as over the lower one. Both are now the same.
