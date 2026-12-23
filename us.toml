@@ -418,20 +418,21 @@ text = "    { void turok_start_frame_late(uint8_t*, recomp_context*, uint32_t, u
 
 # The frame sends its tasks with func_00286B58 (or, where func_00205574(0) gives nothing, one task to the scheduler at
 # 0x002878B4). func_00286B58 sends the world's task (from +0x20 of the frame in $s0, at 0x00286D24), and then, with
-# the map open, the map's lines as a task of its own (from +0x88, while the word at +0x128 is set). A frame of two tasks
-# is presented with Skip Buffering, and the next starts at once (lib/turok-engine's src/frame_pacing.cpp): presented
-# early, each frame went out twice, the first time without the map. Its count is given before the first task is sent.
+# the map open, the map's lines as a task of its own (from +0x88, while the word at +0x128 is set). The world's task
+# of such a frame (its OSTask, at +0x30) is marked as not its last before it is sent, so RT64 presents the frame once,
+# with the map (lib/turok-engine's src/frame_pacing.cpp): presented early at the end of both, each frame went out twice,
+# the first time without the map.
 # The Field of View's copies of the camera's matrix (src/game/field_of_view.cpp) are filled there too: by then the game
 # has written the frame's camera's matrix, which it hadn't at the weapon.
 [[patches.hook]]
 func = "func_00286B58"
 before_vram = 0x00286D24
-text = "    { void turok_frame_tasks(uint8_t*, uint32_t); turok_frame_tasks(rdram, MEM_W(0x128, ctx->r16) != 0 ? 2 : 1); void t2_field_of_view_frame_send(uint8_t*); t2_field_of_view_frame_send(rdram); }"
+text = "    { void turok_frame_goes_on(uint8_t*, uint32_t); if (MEM_W(0x128, ctx->r16) != 0) turok_frame_goes_on(rdram, (uint32_t)ctx->r16 + 0x30); void t2_field_of_view_frame_send(uint8_t*); t2_field_of_view_frame_send(rdram); }"
 
 [[patches.hook]]
 func = "func_00287248"
 before_vram = 0x00287898
-text = "    { void turok_frame_tasks(uint8_t*, uint32_t); turok_frame_tasks(rdram, 1); void t2_field_of_view_frame_send(uint8_t*); t2_field_of_view_frame_send(rdram); }"
+text = "    { void t2_field_of_view_frame_send(uint8_t*); t2_field_of_view_frame_send(rdram); }"
 
 [[patches.hook]]
 func = "func_00287248"
