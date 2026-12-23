@@ -360,15 +360,22 @@ text = "    { void t2_field_of_view_perspective(uint32_t, float); t2_field_of_vi
 # own field of view is loaded after the clear, and after the flush the weapon's own loads of the camera's matrix take
 # it too and the camera's own is loaded again. The player's weapon (+0x996) goes with it: the mount's draws as the
 # world does.
+# The weapon's matrices are in the world's space, so they move with the view, and RT64 puts one that starts or turns back
+# as fast as a quick turn moves it straight at its new place instead of between the two: above 30 a second the frames
+# drawn between two of the game's had the weapon where the next one has it, a jolt sideways at each start and reversal,
+# or only some of its parts there (the Torpedo Launcher's body, ahead of its jets and the hands).
+# So all of it is drawn in the engine's matrix group too, which always interpolates them (lib/turok-engine's
+# src/widescreen.cpp, turok_weapon_begin). The function's early exits land on the closing hook, which does nothing when
+# the group isn't open.
 [[patches.hook]]
 func = "func_00249898"
 before_vram = 0x0024999C
-text = "    { void t2_weapon_view_begin(uint8_t*, uint32_t, int32_t); t2_weapon_view_begin(rdram, (uint32_t)ctx->r18, (int32_t)MEM_H(0x996, ctx->r17)); }"
+text = "    { void t2_weapon_view_begin(uint8_t*, uint32_t, int32_t); t2_weapon_view_begin(rdram, (uint32_t)ctx->r18, (int32_t)MEM_H(0x996, ctx->r17)); void turok_weapon_begin(uint8_t*); turok_weapon_begin(rdram); }"
 
 [[patches.hook]]
 func = "func_00249898"
 before_vram = 0x00249A40
-text = "    { void t2_weapon_view_end(uint8_t*); t2_weapon_view_end(rdram); }"
+text = "    { void t2_weapon_view_end(uint8_t*); void turok_weapon_end(uint8_t*); turok_weapon_end(rdram); t2_weapon_view_end(rdram); }"
 
 # A frame sooner from the stick (lib/turok-engine's docs/input_lag.md). The player update (func_00251FC4, its list of
 # players at +0x20 of a0, in s2) moves and turns each player, and only then fills in each one's stick and buttons from

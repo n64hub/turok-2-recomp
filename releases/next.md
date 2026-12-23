@@ -1,0 +1,1 @@
+- **The weapon on quick turns:** above 30 frames a second, the weapon in Turok's hands jolted sideways at the start of a quick turn and each time the turn reversed, and some, like the Torpedo Launcher, came apart for a moment. It now stays in one piece and moves smoothly with the view.
