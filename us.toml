@@ -363,12 +363,12 @@ text = "    { void t2_field_of_view_perspective(uint32_t, float); t2_field_of_vi
 [[patches.hook]]
 func = "func_00249898"
 before_vram = 0x0024999C
-text = "    { void t2_weapon_view_begin(uint8_t*, uint32_t, int32_t); t2_weapon_view_begin(rdram, (uint32_t)ctx->r18, (int32_t)MEM_H(0x996, ctx->r17)); }"
+text = "    { void t2_weapon_view_begin(uint8_t*, uint32_t, int32_t); t2_weapon_view_begin(rdram, (uint32_t)ctx->r18, (int32_t)MEM_H(0x996, ctx->r17)); void turok_weapon_begin(uint8_t*); turok_weapon_begin(rdram); }"
 
 [[patches.hook]]
 func = "func_00249898"
 before_vram = 0x00249A40
-text = "    { void t2_weapon_view_end(uint8_t*); t2_weapon_view_end(rdram); }"
+text = "    { void t2_weapon_view_end(uint8_t*); void turok_weapon_end(uint8_t*); turok_weapon_end(rdram); t2_weapon_view_end(rdram); }"
 
 # A frame sooner from the stick (lib/turok-engine's docs/input_lag.md). The player update (func_00251FC4, its list of
 # players at +0x20 of a0, in s2) moves and turns each player, and only then fills in each one's stick and buttons from
