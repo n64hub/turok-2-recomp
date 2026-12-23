@@ -1,0 +1,1 @@
+- **The weapon on quick turns:** above 30 frames a second, the weapon in Turok's hands jolted sideways at the start of a quick turn and each time the turn reversed. It now moves smoothly with the view.

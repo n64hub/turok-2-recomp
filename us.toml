@@ -360,6 +360,12 @@ text = "    { void t2_field_of_view_perspective(uint32_t, float); t2_field_of_vi
 # own field of view is loaded after the clear, and after the flush the weapon's own loads of the camera's matrix take
 # it too and the camera's own is loaded again. The player's weapon (+0x996) goes with it: the mount's draws as the
 # world does.
+# The weapon's matrices are in the world's space, so they move with the view, and RT64 puts one that starts or turns back
+# as fast as a quick turn moves it straight at its new place instead of between the two: above 30 a second the frames
+# drawn between two of the game's had the weapon where the next one has it, a jolt sideways at each start and reversal.
+# So all of it is drawn in the engine's matrix group too, which always interpolates them (lib/turok-engine's
+# src/widescreen.cpp, turok_weapon_begin). The function's early exits land on the closing hook, which does nothing when
+# the group isn't open.
 [[patches.hook]]
 func = "func_00249898"
 before_vram = 0x0024999C
