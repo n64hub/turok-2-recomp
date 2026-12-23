@@ -1,0 +1,1 @@
+- **The set-up in three and four players' split screen stands in the middle of each view:** with Aspect Ratio on Expand, the text over a view before a deathmatch (Load, Edit Name, Handicap, Control, Play) stood toward the middle of the window, and so did the last view's figure of its player.
