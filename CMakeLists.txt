@@ -106,10 +106,6 @@ set(RT64_FILTER_BY_ALPHA ON)
 # game's, which shifts the picture there as the camera turns while it looks up or down and lets go of it at each game
 # frame: a judder at the game's rate. RT64_SLERP_CAMERA_ROTATION turns the view between the two at a constant rate.
 set(RT64_SLERP_CAMERA_ROTATION ON)
-# Turok 2's viewport puts its far plane at 1023 of the 1024 steps of depth (a scale of 1023 and no offset), not at the
-# usual 1022, past which RT64 draws no triangle: the last 13% of the draw distance was missing, and what the console
-# fades into the fog there appeared at 90% fog. RT64_VIEWPORT_FAR_CLIP clips at the viewport's own far plane.
-set(RT64_VIEWPORT_FAR_CLIP ON)
 add_compile_definitions(HLSL_CPU)
 
 if (WIN32 AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
