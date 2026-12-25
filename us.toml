@@ -213,11 +213,12 @@ value = 0x3C020008
 # its direction is the stick, x in a0 (a3 unsigned) and y in a1 (a2), 85 long, at which the slots each take an eighth
 # of the circle (a diagonal where |x| and |y| are within 46 of each other), and v0, the stick within the wheel's dead
 # zone (x*x + y*y < 3600), is cleared. The stick past the dead zone chooses instead. Only port 1's player's wheel
-# follows the mouse, as the look below: the player's controller struct is in v1 here.
+# follows the mouse, as the look below: the player's controller struct is in v1 here. A demo's stick (demos.cpp) is
+# neither flipped nor the mouse's, so the swap and the mouse are left out of one.
 [[patches.hook]]
 func = "func_0024B88C"
 before_vram = 0x0024B8BC
-text = "    { uint32_t turok_wheel_pointer(uint32_t, float*, float*); float x, y; ctx->r5 = (gpr)(int32_t)-(int32_t)ctx->r5; ctx->r6 = (gpr)(uint8_t)-(int8_t)ctx->r6; if ((uint32_t)ctx->r3 == 0x800F5EC0u && turok_wheel_pointer(ctx->r2 == 0, &x, &y)) { int32_t sx = (int32_t)(x * 85.0f + (x < 0.0f ? -0.5f : 0.5f)), sy = (int32_t)(y * 85.0f + (y < 0.0f ? -0.5f : 0.5f)); ctx->r4 = (gpr)sx; ctx->r7 = (gpr)(uint8_t)sx; ctx->r5 = (gpr)sy; ctx->r6 = (gpr)(uint8_t)sy; ctx->r2 = 0; } }"
+text = "    { uint32_t turok_wheel_pointer(uint32_t, float*, float*); float x, y; int t2_demo_playing(uint8_t*); const int demo = t2_demo_playing(rdram); if (!demo) { ctx->r5 = (gpr)(int32_t)-(int32_t)ctx->r5; ctx->r6 = (gpr)(uint8_t)-(int8_t)ctx->r6; } if (!demo && (uint32_t)ctx->r3 == 0x800F5EC0u && turok_wheel_pointer(ctx->r2 == 0, &x, &y)) { int32_t sx = (int32_t)(x * 85.0f + (x < 0.0f ? -0.5f : 0.5f)), sy = (int32_t)(y * 85.0f + (y < 0.0f ? -0.5f : 0.5f)); ctx->r4 = (gpr)sx; ctx->r7 = (gpr)(uint8_t)sx; ctx->r5 = (gpr)sy; ctx->r6 = (gpr)(uint8_t)sy; ctx->r2 = 0; } }"
 
 # Mouse look (lib/turok-engine/src/mouse_look.cpp): the mouse turns the view itself instead of being added to the stick.
 # The player's look on foot (func_0024EF70, its struct in s1, its object in s2, the limits of its pitch at +0x10 and
@@ -228,24 +229,25 @@ text = "    { uint32_t turok_wheel_pointer(uint32_t, float*, float*); float x, y
 # In split screen every player's look runs once a frame, and the engine's mouse look hands all of the frame's movement
 # and its one held pitch to whichever calls it, so it is called for the player the keyboard and mouse play alone: the
 # one whose controller pointer (the player's +0xA50, which the game points at 0x800F5EC0 + 0x224 times the player's
-# port, +0x514) is port 1's, the port src/main/main.cpp hands the mouse on. The others look as the game made them.
+# port, +0x514) is port 1's, the port src/main/main.cpp hands the mouse on. The others look as the game made them, and so
+# does a demo's player (src/game/demos.cpp).
 [[patches.hook]]
 func = "func_0024EF70"
 before_vram = 0x0024F14C
-text = "    { void turok_spring_look(uint8_t*, uint32_t, float, uint32_t, float, gpr*, float, float); union { int32_t i; float f; } lo = { MEM_W(0x10, ctx->r16) }, hi = { MEM_W(0x14, ctx->r16) }; if ((uint32_t)MEM_W(0xA50, ctx->r17) == 0x800F5EC0u) turok_spring_look(rdram, (uint32_t)ctx->r18 + 0x50, 1.0f, (uint32_t)ctx->r17 + 0xAC8, 1.0f, &ctx->r5, lo.f, hi.f); }"
+text = "    { void turok_spring_look(uint8_t*, uint32_t, float, uint32_t, float, gpr*, float, float); union { int32_t i; float f; } lo = { MEM_W(0x10, ctx->r16) }, hi = { MEM_W(0x14, ctx->r16) }; int t2_demo_playing(uint8_t*); if ((uint32_t)MEM_W(0xA50, ctx->r17) == 0x800F5EC0u && !t2_demo_playing(rdram)) turok_spring_look(rdram, (uint32_t)ctx->r18 + 0x50, 1.0f, (uint32_t)ctx->r17 + 0xAC8, 1.0f, &ctx->r5, lo.f, hi.f); }"
 
 # Stick Sensitivity (lib/turok-engine's docs/mouse_look.md): the look reads the stick's deflection as floats at +0xA54
 # (x, to turn) and +0xA58 (y, to look up and down) of its struct, s1, into f0, and multiplies it into the yaw's target
-# (0x0024F0B4) and the pitch's (0x0024F0F0): both are multiplied by the setting first.
+# (0x0024F0B4) and the pitch's (0x0024F0F0): both are multiplied by the setting first, except in a demo (demos.cpp).
 [[patches.hook]]
 func = "func_0024EF70"
 before_vram = 0x0024F0B4
-text = "    { float turok_stick_sensitivity(void); ctx->f0.fl *= turok_stick_sensitivity(); }"
+text = "    { float turok_stick_sensitivity(void); int t2_demo_playing(uint8_t*); if (!t2_demo_playing(rdram)) ctx->f0.fl *= turok_stick_sensitivity(); }"
 
 [[patches.hook]]
 func = "func_0024EF70"
 before_vram = 0x0024F0F0
-text = "    { float turok_stick_sensitivity(void); ctx->f0.fl *= turok_stick_sensitivity(); }"
+text = "    { float turok_stick_sensitivity(void); int t2_demo_playing(uint8_t*); if (!t2_demo_playing(rdram)) ctx->f0.fl *= turok_stick_sensitivity(); }"
 
 # Skip Intro and Start skipping a cinematic (src/game/skips.cpp): each pad's reading (func_00284EB8, the pad's struct in
 # a0, its buttons in a3) starts with the buttons the game is about to read changed.
@@ -335,11 +337,11 @@ text = "    { uint32_t t2_model_past_list(void); uint32_t m; while ((m = t2_mode
 
 # The General tab's Movement Speed (src/game/movement_speed.cpp). func_00254640 sets the player's speed factor (+0xB28 of
 # the player's struct, s0) afresh on every path, the game's own debug "player speed" included, and every path ends at
-# 0x002546F0: the setting multiplies it there.
+# 0x002546F0: the setting multiplies it there, except in a demo (src/game/demos.cpp).
 [[patches.hook]]
 func = "func_00254640"
 before_vram = 0x002546F0
-text = "    { float t2_movement_speed(void); union { int32_t i; float f; } v = { MEM_W(0xB28, ctx->r16) }; v.f *= t2_movement_speed(); MEM_W(0xB28, ctx->r16) = v.i; }"
+text = "    { float t2_movement_speed(void); int t2_demo_playing(uint8_t*); if (!t2_demo_playing(rdram)) { union { int32_t i; float f; } v = { MEM_W(0xB28, ctx->r16) }; v.f *= t2_movement_speed(); MEM_W(0xB28, ctx->r16) = v.i; } }"
 # The Graphics tab's Field of View (src/game/field_of_view.cpp). Out of a cinematic, the camera (func_0027D160) eases its
 # view angle in degrees, f22 = f1 + f0 at 0x0027D8E0, before it makes its perspective and culling from it: the hook has
 # the add give the scaled angle. A cinematic's angle (func_00284390's) joins after it, at 0x0027D8E4, and is left alone.
@@ -381,16 +383,22 @@ text = "    { void t2_weapon_view_end(uint8_t*); void turok_weapon_end(uint8_t*)
 # players at +0x20 of a0, in s2) moves and turns each player, and only then fills in each one's stick and buttons from
 # the pad this frame latched (func_00246BC0, at 0x002520C8, each player's input at +0xA40): every move and turn used the
 # pad of the frame before. The fill runs for that list before the update instead, from the same latched pad, and not
-# after it.
+# after it. A demo's players move with the pad they had as it was recorded (src/game/demos.cpp), so in one the fill runs
+# where the game had it, for the player in s0.
 [[patches.hook]]
 func = "func_00251FC4"
 before_vram = 0x00252004
-text = "    { for (uint32_t p = MEM_W(0x20, ctx->r18); p != 0; p = MEM_W(0x1320, (gpr)(int32_t)p)) { ctx->r4 = (gpr)(int32_t)(p + 0xA40); ctx->r5 = (gpr)(int32_t)p; func_00246BC0(rdram, ctx); } }"
+text = "    { int t2_demo_playing(uint8_t*); if (!t2_demo_playing(rdram)) for (uint32_t p = MEM_W(0x20, ctx->r18); p != 0; p = MEM_W(0x1320, (gpr)(int32_t)p)) { ctx->r4 = (gpr)(int32_t)(p + 0xA40); ctx->r5 = (gpr)(int32_t)p; func_00246BC0(rdram, ctx); } }"
 
 [[patches.instruction]]
 func = "func_00251FC4"
 vram = 0x002520C8
 value = 0x00000000
+
+[[patches.hook]]
+func = "func_00251FC4"
+before_vram = 0x002520D0
+text = "    { int t2_demo_playing(uint8_t*); if (t2_demo_playing(rdram)) { ctx->r4 = ADD32(ctx->r16, 0xA40); ctx->r5 = ctx->r16; func_00246BC0(rdram, ctx); } }"
 
 # And a frame sooner to the picture (src/game/frame_order.cpp, which says why it is done so). The frame (func_00287248)
 # moved the camera (func_0027ECF0, a0 = fp + 0x22C00, at 0x002872D4) before the game mode's tick (the jalr at
@@ -398,21 +406,27 @@ value = 0x00000000
 # as the update before left it. func_00220530 goes through the same cycle from its update on: the update the last drawing
 # owes (0x0022066C to 0x00220750, with what it reads there: the cameras in s1, 0x801102B8 in s2), the release of that
 # drawing's rooms (0x00220750), the camera, and then the choosing and drawing (0x002205D8 to 0x0022066C). A tick that
-# doesn't run it has the camera moved after it.
+# doesn't run it has the camera moved after it. A demo's frame keeps the game's order (src/game/demos.cpp): the camera
+# before the tick (0x002872DC), then drawing, update and release, the jumps between them going to where they come from.
 [[patches.instruction]]
 func = "func_00287248"
 vram = 0x002872D4
 value = 0x00000000
 
 [[patches.hook]]
+func = "func_00287248"
+before_vram = 0x002872DC
+text = "    { void t2_frame_begun(uint8_t*, recomp_context*); t2_frame_begun(rdram, ctx); }"
+
+[[patches.hook]]
 func = "func_00220530"
 before_vram = 0x002205D8
-text = "    { int t2_frame_take_update(void); if (t2_frame_take_update()) { ctx->r17 = S32(0x801198B0); ctx->r18 = S32(0x801102B8); goto t2_update; } } goto t2_release; t2_draw: ;"
+text = "    { int t2_frame_draws_first(void); if (t2_frame_draws_first()) goto t2_draw; int t2_frame_take_update(void); if (t2_frame_take_update()) { ctx->r17 = S32(0x801198B0); ctx->r18 = S32(0x801102B8); goto t2_update; } } goto t2_release; t2_draw: ;"
 
 [[patches.hook]]
 func = "func_00220530"
 before_vram = 0x0022066C
-text = "    { void t2_frame_drawn(void); t2_frame_drawn(); } goto t2_drawn; t2_update: ;"
+text = "    { int t2_frame_draws_first(void); if (t2_frame_draws_first()) goto t2_update; void t2_frame_drawn(void); t2_frame_drawn(); } goto t2_drawn; t2_update: ;"
 
 [[patches.hook]]
 func = "func_00220530"
@@ -422,7 +436,7 @@ text = "    t2_release: ;"
 [[patches.hook]]
 func = "func_00220530"
 before_vram = 0x00220758
-text = "    { void t2_frame_move_camera(uint8_t*, recomp_context*); t2_frame_move_camera(rdram, ctx); } goto t2_draw; t2_drawn: ;"
+text = "    { int t2_frame_draws_first(void); if (t2_frame_draws_first()) goto t2_drawn; void t2_frame_move_camera(uint8_t*, recomp_context*); t2_frame_move_camera(rdram, ctx); } goto t2_draw; t2_drawn: ;"
 
 [[patches.hook]]
 func = "func_00287248"
