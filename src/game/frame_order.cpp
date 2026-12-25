@@ -19,6 +19,9 @@
 // frame to the next. What empties the memory in between (func_002053A8, at a level's load and in the menus that need
 // the room) finds the rooms let go, as in the game's own order, and the update that waited isn't run: a level's first
 // frame draws it as it was loaded. A mode that doesn't run func_00220530 drops the update in the same way.
+//
+// One of the title's demos keeps the game's own order (demos.cpp): the update that waited would run with the next
+// frame's length, pads and random numbers, and the demo's player would leave the recorded route.
 
 #include "recomp.h"
 
@@ -26,6 +29,8 @@
 
 extern "C" void func_0027ECF0(uint8_t* rdram, recomp_context* ctx);
 extern "C" void func_00226724(uint8_t* rdram, recomp_context* ctx);
+extern "C" int t2_demo_playing(uint8_t* rdram);
+extern "C" void t2_frame_move_camera(uint8_t* rdram, recomp_context* ctx);
 
 namespace {
     // The struct the frame runs on, and in it the cameras' and the level's.
@@ -36,6 +41,8 @@ namespace {
     // All on the game's thread. A drawing's update hasn't run yet; the frame's camera has been moved.
     bool update_owed = false;
     bool camera_moved = false;
+    // This frame moves the camera, draws and then updates, as the game's own.
+    bool draws_first = false;
 
     // Calls a function of the game's from a hook, leaving the registers as they were.
     void call(uint8_t* rdram, recomp_context* ctx, recomp_func_t* func, uint32_t a0) {
@@ -51,6 +58,19 @@ namespace {
             call(rdram, ctx, func_00226724, kLevel);
         }
     }
+}
+
+// The frame has begun, where the game moved the camera and before the pads are latched: a demo's frame moves it here.
+extern "C" void t2_frame_begun(uint8_t* rdram, recomp_context* ctx) {
+    draws_first = t2_demo_playing(rdram) != 0;
+    if (draws_first) {
+        drop_update(rdram, ctx);
+        t2_frame_move_camera(rdram, ctx);
+    }
+}
+
+extern "C" int t2_frame_draws_first(void) {
+    return draws_first;
 }
 
 // func_00220530 has drawn: the next one starts with this drawing's update.
