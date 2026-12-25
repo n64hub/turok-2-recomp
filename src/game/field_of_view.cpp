@@ -31,11 +31,11 @@
 // second. With both copies, the list holds one camera for the world and the weapon.
 //
 // The copies go into the list at the weapon, but they are filled just before the frame's task is sent
-// (t2_field_of_view_frame_send). The game writes the frame's camera's matrix after the weapon is drawn and before the
-// task goes, so at the weapon the camera's slot still holds the matrix written into it two frames before. Copies filled
-// there (v0.2.27 to v0.2.30) drew the world and the weapon with the camera of two of the game's frames before, about
-// 67 ms late, at any Field of View but 100%, which makes no copies: turning, the view trailed the stick as if it had
-// inertia. Filled at the send, they hold the frame's own camera.
+// (t2_field_of_view_frame_send), when the frame's camera's matrix is written whatever order the frame does things in.
+// Copies filled at the weapon while the camera was moved after the drawing (v0.2.27 to v0.2.30) held the matrix written
+// into the camera's slot two frames before, and drew the world and the weapon about 67 ms late at any Field of View but
+// 100%, which makes no copies: turning, the view trailed the stick as if it had inertia. The camera is moved before the
+// drawing (src/game/frame_order.cpp), and the copies don't depend on it.
 //
 // The view loads the camera's matrix more than once: an object drawn with a projection of its own (func_0021ED04, for
 // an object whose +0x98 is set: in a town of level 0x37 one is drawn on every frame) loads its projection, draws, and
@@ -249,9 +249,8 @@ extern "C" void t2_field_of_view_perspective(uint32_t camera, float fovy) {
 
 // After the weapon's depth clear, in a view of the camera with the player's weapon: the copies of the camera's matrix,
 // the weapon's with the game's own field of view and the world's as it is, written into the display list and branched
-// over, the weapon's loaded, and the view's load of the camera's matrix pointed at the world's. What they are filled with
-// here, the slot's matrix of two frames before, is replaced at the send with the frame's. The mount keeps the camera's
-// matrix.
+// over, the weapon's loaded, and the view's load of the camera's matrix pointed at the world's. They are filled
+// again at the send, with the matrix the camera's slot holds then. The mount keeps the camera's matrix.
 extern "C" void t2_weapon_view_begin(uint8_t* rdram, uint32_t camera, int32_t weapon) {
     weapon_camera_matrix = 0;
     double scale = camera_scale(camera);
