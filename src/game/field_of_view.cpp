@@ -5,7 +5,7 @@
 // 0x0027D8E0), or which a cinematic sets (func_00284390). From it the camera makes both its perspective (guPerspective's
 // fovy and aspect, func_0029815C) and the view pyramid the level is culled to, so scaling the angle there widens what
 // is drawn and what is culled alike. Only the angle out of the regions is scaled: a cinematic keeps the framing it was
-// made with.
+// made with, and so does a title's demo, whose play depends on what is in view (demos.cpp).
 //
 // The angle goes through a tangent on its way to the perspective, so it is kept under kMaxAngle, where the view would
 // fold over.
@@ -66,6 +66,8 @@
 #include "recompui/config.h"
 
 #include "turok2.h"
+
+extern "C" int t2_demo_playing(uint8_t* rdram); // demos.cpp
 
 namespace {
     const std::string field_of_view_option = "field_of_view";
@@ -222,9 +224,10 @@ void t2::add_field_of_view_option(recomp::config::Config& graphics) {
         });
 }
 
-// The camera's view angle in degrees, as the game eased it, scaled by the setting.
-extern "C" float t2_field_of_view(float degrees) {
-    float scale = field_of_view.load(std::memory_order_relaxed);
+// The camera's view angle in degrees, as the game eased it, scaled by the setting; a title's demo, whose play depends on
+// what is in view (demos.cpp), keeps the game's own.
+extern "C" float t2_field_of_view(uint8_t* rdram, float degrees) {
+    float scale = t2_demo_playing(rdram) ? 1.0f : field_of_view.load(std::memory_order_relaxed);
     float scaled = (scale == 1.0f) ? degrees : std::min(degrees * scale, std::max(degrees, kMaxAngle));
     angle_pending = true;
     own_angle = degrees;

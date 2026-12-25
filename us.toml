@@ -177,7 +177,43 @@ text = "    { void turok_widen_culling(uint8_t*, uint32_t); turok_widen_culling(
 [[patches.hook]]
 func = "func_0027D160"
 before_vram = 0x0027DCF4
-text = "    { void turok_widen_frustum(uint8_t*, uint32_t, uint32_t); turok_widen_frustum(rdram, (uint32_t)ctx->r29 + 0x3F8, 5); }"
+text = "    { void t2_demo_view(uint8_t*, recomp_context*, uint32_t, uint32_t); t2_demo_view(rdram, ctx, (uint32_t)ctx->r20, (uint32_t)ctx->r29 + 0x3F8); void turok_widen_frustum(uint8_t*, uint32_t, uint32_t); turok_widen_frustum(rdram, (uint32_t)ctx->r29 + 0x3F8, 5); }"
+
+# A title's demo goes on by the game's own view, not the widened one (src/game/demos.cpp): what the game's pyramid takes
+# in is kept above, before it is widened. The update's list of the actors in view (func_00221210, the actor in s0, the
+# view's camera in s7, s2 set for one to list) leaves out those only the widened view has.
+[[patches.hook]]
+func = "func_00221210"
+before_vram = 0x0022129C
+text = "    { void t2_demo_actors_begin(void); t2_demo_actors_begin(); }"
+
+[[patches.hook]]
+func = "func_00221210"
+before_vram = 0x002213E4
+text = "    { void t2_demo_actor_tested(uint8_t*, recomp_context*, uint32_t, uint32_t, int); t2_demo_actor_tested(rdram, ctx, (uint32_t)ctx->r16, (uint32_t)ctx->r23, (uint32_t)ctx->r2 != 0); }"
+
+[[patches.hook]]
+func = "func_00221210"
+before_vram = 0x002214D4
+text = "    { int t2_demo_actor_listed(uint32_t, int); ctx->r18 = t2_demo_actor_listed((uint32_t)ctx->r16, (uint32_t)ctx->r18 != 0); }"
+
+# Those are drawn all the same, after the listed ones (func_00223F8C, the level's struct in s2, the camera in s5).
+[[patches.hook]]
+func = "func_00223F8C"
+before_vram = 0x00224098
+text = "    { void t2_demo_draw_beside(uint8_t*, recomp_context*, uint32_t, uint32_t); t2_demo_draw_beside(rdram, ctx, (uint32_t)ctx->r18, (uint32_t)ctx->r21); }"
+
+# And drawing an actor (func_0021D39C, the actor in s0, the camera in s2, s5 or s3 set for one it draws) that only the
+# widened view has leaves the actor as it was, every way out at 0x0021D794.
+[[patches.hook]]
+func = "func_0021D39C"
+before_vram = 0x0021D660
+text = "    { void t2_demo_draw_begin(uint8_t*, recomp_context*, uint32_t, uint32_t, int); t2_demo_draw_begin(rdram, ctx, (uint32_t)ctx->r16, (uint32_t)ctx->r18, ((uint32_t)ctx->r21 | (uint32_t)ctx->r19) != 0); }"
+
+[[patches.hook]]
+func = "func_0021D39C"
+before_vram = 0x0021D794
+text = "    { void t2_demo_draw_end(uint8_t*, recomp_context*); t2_demo_draw_end(rdram, ctx); }"
 
 # The same pyramid once its planes (s4+0x2D8, func_0026F080) and box (s4+0x338, func_0026B9E0) are taken from it: the
 # sky (func_00282340) is drawn from its points in the world (s4+0x24C), so they are narrowed back to the picture's
@@ -344,11 +380,12 @@ before_vram = 0x002546F0
 text = "    { float t2_movement_speed(void); int t2_demo_playing(uint8_t*); if (!t2_demo_playing(rdram)) { union { int32_t i; float f; } v = { MEM_W(0xB28, ctx->r16) }; v.f *= t2_movement_speed(); MEM_W(0xB28, ctx->r16) = v.i; } }"
 # The Graphics tab's Field of View (src/game/field_of_view.cpp). Out of a cinematic, the camera (func_0027D160) eases its
 # view angle in degrees, f22 = f1 + f0 at 0x0027D8E0, before it makes its perspective and culling from it: the hook has
-# the add give the scaled angle. A cinematic's angle (func_00284390's) joins after it, at 0x0027D8E4, and is left alone.
+# the add give the scaled angle. A cinematic's angle (func_00284390's) joins after it, at 0x0027D8E4, and is left alone,
+# and a title's demo keeps the game's own.
 [[patches.hook]]
 func = "func_0027D160"
 before_vram = 0x0027D8E0
-text = "    { float t2_field_of_view(float); ctx->f1.fl = t2_field_of_view(ctx->f1.fl + ctx->f0.fl); ctx->f0.fl = 0.0f; }"
+text = "    { float t2_field_of_view(uint8_t*, float); ctx->f1.fl = t2_field_of_view(rdram, ctx->f1.fl + ctx->f0.fl); ctx->f0.fl = 0.0f; }"
 
 # The weapon keeps the game's own view whatever the Field of View (src/game/field_of_view.cpp). On every path the camera
 # has its perspective's fovy in f22 here, just before it makes it: how much wider than the game's own it is.
