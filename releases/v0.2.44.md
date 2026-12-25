@@ -1,0 +1,1 @@
+- **The weapon in your hands holds still when you look around:** above 30 FPS, turning the view fast made the weapon shake and its parts slide against each other, and a quick flick could throw it to the side or twist it for a frame. It now moves with the view at any frame rate and any turning speed.
