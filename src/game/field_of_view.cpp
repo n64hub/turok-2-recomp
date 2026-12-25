@@ -31,11 +31,11 @@
 // second. With both copies, the list holds one camera for the world and the weapon.
 //
 // The copies go into the list at the weapon, but they are filled just before the frame's task is sent
-// (t2_field_of_view_frame_send). The game writes the frame's camera's matrix after the weapon is drawn and before the
-// task goes, so at the weapon the camera's slot still holds the matrix written into it two frames before. Copies filled
-// there (v0.2.27 to v0.2.30) drew the world and the weapon with the camera of two of the game's frames before, about
-// 67 ms late, at any Field of View but 100%, which makes no copies: turning, the view trailed the stick as if it had
-// inertia. Filled at the send, they hold the frame's own camera.
+// (t2_field_of_view_frame_send), when the frame's camera's matrix is written whatever order the frame does things in.
+// Copies filled at the weapon while the camera was moved after the drawing (v0.2.27 to v0.2.30) held the matrix written
+// into the camera's slot two frames before, and drew the world and the weapon about 67 ms late at any Field of View but
+// 100%, which makes no copies: turning, the view trailed the stick as if it had inertia. The camera is moved before the
+// drawing (src/game/frame_order.cpp), and the copies don't depend on it.
 //
 // The view loads the camera's matrix more than once: an object drawn with a projection of its own (func_0021ED04, for
 // an object whose +0x98 is set: in a town of level 0x37 one is drawn on every frame) loads its projection, draws, and
