@@ -249,9 +249,8 @@ extern "C" void t2_field_of_view_perspective(uint32_t camera, float fovy) {
 
 // After the weapon's depth clear, in a view of the camera with the player's weapon: the copies of the camera's matrix,
 // the weapon's with the game's own field of view and the world's as it is, written into the display list and branched
-// over, the weapon's loaded, and the view's load of the camera's matrix pointed at the world's. What they are filled with
-// here, the slot's matrix of two frames before, is replaced at the send with the frame's. The mount keeps the camera's
-// matrix.
+// over, the weapon's loaded, and the view's load of the camera's matrix pointed at the world's. They are filled
+// again at the send, with the matrix the camera's slot holds then. The mount keeps the camera's matrix.
 extern "C" void t2_weapon_view_begin(uint8_t* rdram, uint32_t camera, int32_t weapon) {
     weapon_camera_matrix = 0;
     double scale = camera_scale(camera);
